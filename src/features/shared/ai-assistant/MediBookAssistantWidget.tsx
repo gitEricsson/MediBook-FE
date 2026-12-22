@@ -2,6 +2,8 @@ import { memo, useRef, useEffect, useCallback, KeyboardEvent } from 'react'
 import { MB } from '@/constants/tokens'
 import { Icon } from '@/components/primitives/Icon'
 import { AiChatService } from '@/services/aiChat.service'
+import { env } from '@/config/env'
+import { DEMO_MODE_MESSAGE } from '@/lib/api/client'
 import {
   useAiAssistantStore,
   type AssistantMessage,
@@ -181,6 +183,10 @@ export const MediBookAssistantWidget = memo(function MediBookAssistantWidget() {
         sessionId: response.sessionId,
       })
     } catch (err) {
+      if (env.VITE_DEMO_MODE) {
+        addAssistantMessage(DEMO_MODE_MESSAGE)
+        return
+      }
       // Log the underlying cause for diagnostics — the generic "Something
       // went wrong" UI message hides real signal (rate limit, BE 5xx, CORS,
       // network failure). The BE service catches everything and returns a

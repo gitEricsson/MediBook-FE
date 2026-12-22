@@ -31,7 +31,7 @@
  *      caller invoking AuthService.refresh themselves bypasses the single-
  *      rotation gate and can re-introduce TOKEN_REUSE_DETECTED.
  */
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, AxiosHeaders, InternalAxiosRequestConfig } from 'axios';
 import { env } from '@/config/env';
 import { unwrapApiResponse } from './contracts';
 import { useAuthStore } from '@/store/authStore';
@@ -63,6 +63,25 @@ export const apiClient = axios.create({
   xsrfCookieName: 'XSRF-TOKEN',
   xsrfHeaderName: 'X-XSRF-TOKEN',
 });
+
+// ── Demo mode: static showcase with no backend ────────────────────────────
+// Instead of letting requests hang until the timeout against a dead API,
+// answer every call immediately with a friendly 503 that the existing error
+// handling (parseApiError → form error / ErrorState) already knows how to show.
+export const DEMO_MODE_MESSAGE =
+  'This is a portfolio demo. The MediBook backend is offline, so sign-in and other live features are disabled.';
+
+if (env.VITE_DEMO_MODE) {
+  apiClient.defaults.adapter = async (config) => {
+    throw new AxiosError(DEMO_MODE_MESSAGE, 'ERR_DEMO_MODE', config, undefined, {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: new AxiosHeaders(),
+      config,
+      data: { message: DEMO_MODE_MESSAGE, errorCode: 'DEMO_MODE' },
+    });
+  };
+}
 
 // ── Request: stamp Bearer header ──────────────────────────────────────────
 apiClient.interceptors.request.use(

@@ -13,6 +13,7 @@ import { useViewport } from '@/hooks/useViewport'
 import { AuthService } from '@/services/auth.service'
 import { parseApiError } from '@/lib/api/contracts'
 import { validateEmail } from '@/lib/validation'
+import { env } from '@/config/env'
 
 // ── Shared form logic ─────────────────────────────────────────────────────────
 function useLoginLogic() {
@@ -108,6 +109,16 @@ function LoginForm({
 }: ReturnType<typeof useLoginLogic>) {
   return (
     <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+      {env.VITE_DEMO_MODE && !error && (
+        <div role="note" style={{
+          padding: '10px 12px', background: MB.primary50, border: `1px solid ${MB.primary100}`,
+          borderRadius: 8, marginBottom: 16, fontSize: 13, color: MB.primary700,
+          display: 'flex', gap: 8, alignItems: 'flex-start',
+        }}>
+          <Icon name="info" size={16} color={MB.primary700} />
+          <span>Portfolio demo: the backend is offline, so signing in is disabled.</span>
+        </div>
+      )}
       {error && (
         <div role="alert" style={{
           padding: '10px 12px', background: MB.dangerBg, border: `1px solid #FCA29B`,

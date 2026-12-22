@@ -310,6 +310,16 @@ Google Cloud Build config: `cloudbuild.yaml`
 
 ---
 
+### Static showcase on Netlify (no backend)
+
+The full stack originally ran on GKE. For a free, frontend-only showcase, the repo includes a `netlify.toml`:
+
+- Builds with `npm run build` on Node 22 and publishes `dist/`.
+- Sends every path to `index.html` so deep links such as `/login` work.
+- Sets `VITE_DEMO_MODE=true`. In demo mode the API client answers every request right away with a "portfolio demo, backend offline" message instead of waiting on the dead API. The login page shows a short demo notice.
+
+To deploy, import the repo in Netlify (**Add new site → Import an existing project**) and accept the detected settings. To point it at a real backend again, remove `VITE_DEMO_MODE` and set `VITE_API_URL`.
+
 ## Security and Compliance Notes
 
 - `ProtectedRoute` enforces role-based access at the routing layer.
