@@ -121,6 +121,7 @@ export interface DoctorUtilizationEntry {
   department: string;
   totalSlots: number;
   bookedSlots: number;
+  /** Percentage, 0 to 100, as the API sends it. */
   utilizationRate: number;
   totalAppointments: number;
   completedAppointments: number;

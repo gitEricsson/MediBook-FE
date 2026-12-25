@@ -31,15 +31,14 @@ function KpiBox({ label, value, sub, loading }: KpiBoxProps) {
 }
 
 function CapacityBar({ rate }: { rate: number }) {
-  const pct = rate * 100
-  const color = pct >= 80 ? MB.danger : pct >= 60 ? MB.warn : MB.primary
+  const color = rate >= 80 ? MB.danger : rate >= 60 ? MB.warn : MB.primary
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <div style={{ flex: 1, height: 8, background: MB.line, borderRadius: 999, overflow: 'hidden' }}>
-        <div style={{ height: '100%', width: '100%', background: color, borderRadius: 999, transform: `scaleX(${pct / 100})`, transformOrigin: 'left center', transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }} />
+        <div style={{ height: '100%', width: '100%', background: color, borderRadius: 999, transform: `scaleX(${Math.min(rate, 100) / 100})`, transformOrigin: 'left center', transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)' }} />
       </div>
       <span style={{ fontSize: 12, color: MB.text3, minWidth: 56, textAlign: 'right', fontFamily: 'monospace' }}>
-        {Math.round(pct)}%
+        {Math.round(rate)}%
       </span>
     </div>
   )
@@ -64,7 +63,7 @@ export default memo(function DeskCapacity() {
     if (!utilization) return null
     const totalBooked = utilization.reduce((s, d) => s + d.bookedSlots, 0)
     const totalSlots = utilization.reduce((s, d) => s + d.totalSlots, 0)
-    const atCapacity = utilization.filter((d) => d.utilizationRate >= 1).length
+    const atCapacity = utilization.filter((d) => d.utilizationRate >= 100).length
     const freeSlots = totalSlots - totalBooked
     return { totalBooked, totalSlots, atCapacity, freeSlots, doctorCount: utilization.length }
   }, [utilization])
@@ -135,10 +134,10 @@ export default memo(function DeskCapacity() {
                           {doc.bookedSlots}/{doc.totalSlots} slots
                         </span>
                         <Badge
-                          tone={doc.utilizationRate >= 0.8 ? 'danger' : doc.utilizationRate >= 0.6 ? 'warn' : 'success'}
+                          tone={doc.utilizationRate >= 80 ? 'danger' : doc.utilizationRate >= 60 ? 'warn' : 'success'}
                           size="sm"
                         >
-                          {doc.utilizationRate >= 0.8 ? 'At capacity' : doc.utilizationRate >= 0.6 ? 'Busy' : 'Available'}
+                          {doc.utilizationRate >= 80 ? 'At capacity' : doc.utilizationRate >= 60 ? 'Busy' : 'Available'}
                         </Badge>
                       </div>
                     </div>

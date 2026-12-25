@@ -149,11 +149,11 @@ function DonutChart({
 }
 
 function UtilBar({ rate }: { rate: number }) {
-  const color = rate >= 0.8 ? MB.danger : rate >= 0.6 ? MB.warn : MB.success
+  const color = rate >= 80 ? MB.danger : rate >= 60 ? MB.warn : MB.success
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
       <div style={{ flex: 1, height: 6, background: MB.line, borderRadius: 999, overflow: 'hidden' }}>
-        <div style={{ height: '100%', width: '100%', background: color, borderRadius: 999, transform: `scaleX(${rate})`, transformOrigin: 'left center', transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)' }} />
+        <div style={{ height: '100%', width: '100%', background: color, borderRadius: 999, transform: `scaleX(${Math.min(rate, 100) / 100})`, transformOrigin: 'left center', transition: 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)' }} />
       </div>
     </div>
   )
@@ -451,7 +451,7 @@ export default memo(function DeskAnalytics() {
                 <div style={{ textAlign: 'right' }}>Slots</div>
               </div>
               {sortedUtil.map((doc, i) => {
-                const rateColor = doc.utilizationRate >= 0.8 ? MB.danger : doc.utilizationRate >= 0.6 ? MB.warn : MB.success
+                const rateColor = doc.utilizationRate >= 80 ? MB.danger : doc.utilizationRate >= 60 ? MB.warn : MB.success
                 return (
                   <div
                     key={doc.doctorId}
@@ -465,7 +465,7 @@ export default memo(function DeskAnalytics() {
                     <span style={{ fontSize: 12, color: MB.text2 }}>{doc.department}</span>
                     <UtilBar rate={doc.utilizationRate} />
                     <span style={{ fontSize: 13, fontWeight: 700, color: rateColor, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {(doc.utilizationRate * 100).toFixed(0)}%
+                      {doc.utilizationRate.toFixed(0)}%
                     </span>
                     <span style={{ fontSize: 12, color: MB.text3, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                       {doc.bookedSlots}/{doc.totalSlots}
